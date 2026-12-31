@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f8f6ee;
+    color: #163a28;
+  }
+
+  button,
+  a,
+  textarea,
+  input,
+  select {
+    font-family: inherit;
+  }
+}
+
+.quote-highlight {
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.quote-highlight-active {
+  box-shadow: 0 0 0 2px #163a28;
+}
