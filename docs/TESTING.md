@@ -71,22 +71,25 @@ These misses are acceptable for Round 2 because the tool still fails safely — 
 
 - **Final live URL:** `https://brief-ready-melexis.vercel.app/` (renamed from initial Vercel alias `https://brief-ready-alpha-eight.vercel.app/`, same deployment & commit; signed-out access confirmed by user).
 - **Source repository:** `https://github.com/Aoura10/briefReady` (public).
-- **Automated unit & idempotency tests:** Every scenario below was executed twice programmatically (`JSON.stringify(run1) === JSON.stringify(run2)`) — all passed identically with zero duplicate items or drifted counts.
+- **How each column was checked:**
+  - **Engine (×2):** Automated Vitest/Node check executed twice programmatically (`JSON.stringify(run1) === JSON.stringify(run2)`). Marked `N/A` for UI-only features that do not run inside `src/engine/`.
+  - **Code review:** Direct inspection of source files (`src/App.jsx`, `src/components/`, `src/utils/clipboard.js`).
+  - **Live browser check:** Run in an automated headless browser session against `https://brief-ready-alpha-eight.vercel.app/` (prior to the alias rename to `brief-ready-melexis.vercel.app`). Button heights at `375×812` were measured with `getBoundingClientRect().height` in that session.
 
-| Test step | Engine (×2) | Live browser check | Observed result |
-| --- | --- | --- | --- |
-| Cold load / empty input (`""`) | PASS | PASS | `"Paste a project request to begin"` shown; `Review` disabled; all 4 sample buttons visible; empty submit returns `"Paste a project request to review."`. |
-| Whitespace-only input (`"   \t\n  "`) | PASS | PASS | `Review` stayed disabled; engine returns `"Paste a project request to review."`. |
-| Sample: Cafe menu page | PASS | PASS | `1 of 9 details confirmed (11%)`; `"fresh and fun"`, `"soon"`, and `"usual photos"` all `Unclear` with reasons; clicking `"fresh and fun"` in source text highlighted the matching card and showed `Clear highlight`. |
-| Sample: Bakery website | PASS | PASS | `2 of 10 details confirmed (20%)`; `"need it by Friday"`, `"modern"`, `"quickly"`, and `"simple"` flagged `Unclear`; single-word quote note reads `Short quote “website”: check that the client clearly asked for this.`. |
-| Sample: Yoga studio landing page | PASS | PASS | `2 of 8 details confirmed (25%)`; `"Clean look"` and `"ready by next week"` flagged `Unclear`. |
-| Sample: Detailed booking site (dental clinic) | PASS | PASS | `8 of 9 details confirmed (89%)`; `"2027-02-15"` `Confirmed` with quote; Brief notes `time and timezone: To be confirmed`; Client questions lists 2 questions (including time & timezone for `"2027-02-15"`); Checklist lists `What "done" means: To be confirmed`. |
-| Very short input (`"Build a website by Friday."`, 5 words) | PASS | PASS (via `"hello"`) | Review still runs with short-input warning: `"This request is very short, so most details will be Missing. Add the client's deliverables, deadline, or budget if you have them."`. |
-| No details (`"hello"`, 1 word) | PASS | PASS | `0 of 5 details confirmed (0%)`; both the short-input warning and `"No details were found. Check that the request describes what the client wants."` displayed. |
-| Over-limit input (`20,001` `"a"` chars) | PASS | PASS | Blocked with `"This request is over the 20,000-character limit. Shorten it or split it into separate requests."`; cleared stale previous review back to the empty state. |
-| `Copy brief` button | Verified in code | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback verified in source). |
-| `Copy questions` button | Verified in code | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback verified in source). |
-| Switching all 3 tabs (`Brief`, `Client questions`, `Checklist`) | Verified in code | PASS | Draft brief text and 5 checklist rows rendered cleanly; switching away and back kept content intact. |
-| Mobile layout (`375×812`) | Verified in code | PASS | No horizontal page overflow (`html`/`body`/`main`/`footer` `360px` inside `375px` viewport with scrollbar); `Original request` stacked above `Extracted review items`; tabs scrolled horizontally inside the tab bar; all visible buttons measured `44px` tall. |
-| Console errors | N/A | PASS | 0 console errors observed across all live browser steps. |
-| `localStorage`, `sessionStorage`, cookies empty | Static scan: PASS | Manual check pending | Static scan confirmed zero code references to storage or cookies. Automated browser tool could not inspect storage directly; double-check once in DevTools → **Application** tab if desired. |
+| Test step | Engine (×2) | Code review | Live browser check | Observed result |
+| --- | --- | --- | --- | --- |
+| Cold load / empty input (`""`) | PASS | PASS | PASS | `"Paste a project request to begin"` shown; `Review` disabled; all 4 sample buttons visible; empty submit returns `"Paste a project request to review."`. |
+| Whitespace-only input (`"   \t\n  "`) | PASS | PASS | PASS | `Review` stayed disabled; engine returns `"Paste a project request to review."`. |
+| Sample: Cafe menu page | PASS | PASS | PASS | `1 of 9 details confirmed (11%)`; `"fresh and fun"`, `"soon"`, and `"usual photos"` all `Unclear` with reasons; clicking `"fresh and fun"` in source text highlighted the matching card and showed `Clear highlight`. |
+| Sample: Bakery website | PASS | PASS | PASS | `2 of 10 details confirmed (20%)`; `"need it by Friday"`, `"modern"`, `"quickly"`, and `"simple"` flagged `Unclear`; single-word quote note reads `Short quote “website”: check that the client clearly asked for this.`. |
+| Sample: Yoga studio landing page | PASS | PASS | PASS | `2 of 8 details confirmed (25%)`; `"Clean look"` and `"ready by next week"` flagged `Unclear`. |
+| Sample: Detailed booking site (dental clinic) | PASS | PASS | PASS | `8 of 9 details confirmed (89%)`; `"2027-02-15"` `Confirmed` with quote; Brief notes `time and timezone: To be confirmed`; Client questions lists 2 questions (including time & timezone for `"2027-02-15"`); Checklist lists `What "done" means: To be confirmed`. |
+| Very short input (`"Build a website by Friday."`, 5 words) | PASS | PASS | PASS (via `"hello"`) | Review still runs with short-input warning: `"This request is very short, so most details will be Missing. Add the client's deliverables, deadline, or budget if you have them."`. |
+| No details (`"hello"`, 1 word) | PASS | PASS | PASS | `0 of 5 details confirmed (0%)`; both the short-input warning and `"No details were found. Check that the request describes what the client wants."` displayed. |
+| Over-limit input (`20,001` `"a"` chars) | PASS | PASS | PASS | Blocked with `"This request is over the 20,000-character limit. Shorten it or split it into separate requests."`; cleared stale previous review back to the empty state. |
+| `Copy brief` button | N/A | PASS | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback confirmed in source). |
+| `Copy questions` button | N/A | PASS | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback confirmed in source). |
+| Switching all 3 tabs (`Brief`, `Client questions`, `Checklist`) | N/A | PASS | PASS | Draft brief text and 5 checklist rows rendered cleanly; switching away and back kept content intact. |
+| Mobile layout (`375×812`) | N/A | PASS | PASS | No horizontal page overflow (`html`/`body`/`main`/`footer` `360px` inside `375px` viewport with scrollbar); `Original request` stacked above `Extracted review items`; tabs scrolled horizontally inside the tab bar; visible buttons measured `44px` tall via `getBoundingClientRect().height`. |
+| Console errors | N/A | N/A | PASS | 0 console errors observed across all live browser steps. |
+| `localStorage`, `sessionStorage`, cookies empty | N/A | PASS (static scan: 0 refs) | Manual check pending | Automated browser tool could not inspect storage directly. Check DevTools → **Application** before & after a review on `https://brief-ready-melexis.vercel.app/` and replace this status with the actual result. |
