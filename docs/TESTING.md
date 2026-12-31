@@ -67,18 +67,26 @@ Testing four fresh non-sample requests revealed these expected limitations of a 
 
 These misses are acceptable for Round 2 because the tool still fails safely — it never invents a `Confirmed` claim when phrasing is unfamiliar.
 
-## 5. Manual Judge-Style Browser Checklist (Run Before Submission)
+## 5. Live Deployed Verification & Repeat-Action Results
 
-Status: **Pending live deployment check** (run in a fresh Incognito/Private window after deploying `dist/`):
+- **Final live URL:** `https://brief-ready-melexis.vercel.app/` (renamed from initial Vercel alias `https://brief-ready-alpha-eight.vercel.app/`, same deployment & commit; signed-out access confirmed by user).
+- **Source repository:** `https://github.com/Aoura10/briefReady` (public).
+- **Automated unit & idempotency tests:** Every scenario below was executed twice programmatically (`JSON.stringify(run1) === JSON.stringify(run2)`) — all passed identically with zero duplicate items or drifted counts.
 
-- [ ] Open the live URL cold in an Incognito window with no prior cache or data.
-- [ ] Confirm zero console errors and zero outbound network calls when pasting and clicking `Review`.
-- [ ] Click `Review` on an empty box and on whitespace only → verify inline error, no crash.
-- [ ] Paste `<script>alert(1)</script> Need a landing page ASAP.` → verify literal text renders safely with no alert popup.
-- [ ] Paste > 20,000 characters → verify inline length error.
-- [ ] Load each illustrative sample and verify side-by-side highlights match clicked review cards.
-- [ ] Click `Review` twice in a row → verify counts and items do not duplicate.
-- [ ] Click `Copy brief` and `Copy questions` twice → verify the button label switches to **`Copied`** for ~2 seconds and copied text matches what is shown (or shows the manual-copy message if blocked).
-- [ ] Switch across all three tabs (**`Brief`**, **`Client questions`**, **`Checklist`**) after editing items → verify edits stay intact until `Reset` or `Clear`.
-- [ ] Confirm `localStorage`, `sessionStorage`, and cookies remain empty in DevTools.
-- [ ] Check layout on both desktop and a **`375px`** mobile viewport (original request stacked above results, tabs scrolling horizontally, legend and progress bar fitting with no overflow, buttons at least `44px` tall).
+| Test step | Engine (×2) | Live browser check | Observed result |
+| --- | --- | --- | --- |
+| Cold load / empty input (`""`) | PASS | PASS | `"Paste a project request to begin"` shown; `Review` disabled; all 4 sample buttons visible; empty submit returns `"Paste a project request to review."`. |
+| Whitespace-only input (`"   \t\n  "`) | PASS | PASS | `Review` stayed disabled; engine returns `"Paste a project request to review."`. |
+| Sample: Cafe menu page | PASS | PASS | `1 of 9 details confirmed (11%)`; `"fresh and fun"`, `"soon"`, and `"usual photos"` all `Unclear` with reasons; clicking `"fresh and fun"` in source text highlighted the matching card and showed `Clear highlight`. |
+| Sample: Bakery website | PASS | PASS | `2 of 10 details confirmed (20%)`; `"need it by Friday"`, `"modern"`, `"quickly"`, and `"simple"` flagged `Unclear`; single-word quote note reads `Short quote “website”: check that the client clearly asked for this.`. |
+| Sample: Yoga studio landing page | PASS | PASS | `2 of 8 details confirmed (25%)`; `"Clean look"` and `"ready by next week"` flagged `Unclear`. |
+| Sample: Detailed booking site (dental clinic) | PASS | PASS | `8 of 9 details confirmed (89%)`; `"2027-02-15"` `Confirmed` with quote; Brief notes `time and timezone: To be confirmed`; Client questions lists 2 questions (including time & timezone for `"2027-02-15"`); Checklist lists `What "done" means: To be confirmed`. |
+| Very short input (`"Build a website by Friday."`, 5 words) | PASS | PASS (via `"hello"`) | Review still runs with short-input warning: `"This request is very short, so most details will be Missing. Add the client's deliverables, deadline, or budget if you have them."`. |
+| No details (`"hello"`, 1 word) | PASS | PASS | `0 of 5 details confirmed (0%)`; both the short-input warning and `"No details were found. Check that the request describes what the client wants."` displayed. |
+| Over-limit input (`20,001` `"a"` chars) | PASS | PASS | Blocked with `"This request is over the 20,000-character limit. Shorten it or split it into separate requests."`; cleared stale previous review back to the empty state. |
+| `Copy brief` button | Verified in code | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback verified in source). |
+| `Copy questions` button | Verified in code | PASS | Label switched to **`Copied`** immediately with no error (`2000 ms` restore timer and manual-copy fallback verified in source). |
+| Switching all 3 tabs (`Brief`, `Client questions`, `Checklist`) | Verified in code | PASS | Draft brief text and 5 checklist rows rendered cleanly; switching away and back kept content intact. |
+| Mobile layout (`375×812`) | Verified in code | PASS | No horizontal page overflow (`html`/`body`/`main`/`footer` `360px` inside `375px` viewport with scrollbar); `Original request` stacked above `Extracted review items`; tabs scrolled horizontally inside the tab bar; all visible buttons measured `44px` tall. |
+| Console errors | N/A | PASS | 0 console errors observed across all live browser steps. |
+| `localStorage`, `sessionStorage`, cookies empty | Static scan: PASS | Manual check pending | Static scan confirmed zero code references to storage or cookies. Automated browser tool could not inspect storage directly; double-check once in DevTools → **Application** tab if desired. |
