@@ -107,7 +107,9 @@ function BriefReadyApp() {
     : [];
 
   const isInputEmpty = !inputText.trim();
-  const briefTbcCount = (briefText.match(/To be confirmed/gi) || []).length;
+  const briefTbcCount = briefText
+    .split('\n')
+    .filter((line) => !line.startsWith('Note:') && /To be confirmed/i.test(line)).length;
 
   return (
     <ErrorBoundary onReset={handleClear}>
